@@ -3,10 +3,12 @@
 #include <windows.h>
 #include <dos.h>
 #include <string.h>
+#include <stdlib.h>
 void menu(void);
 void password(void);
 void namefun(void);
 void searchfun(void);
+void searchByPhone(void);
 void listfun(void);
 void modifyfun(void);
 void deletefun(void);
@@ -42,19 +44,23 @@ void namefun(){
 		gotoxy(31,6);
 		printf("Name:\t");
 		gotoxy(52,6);
-		gets(name);
+		fgets(name, sizeof(name), stdin);
+		name[strcspn(name, "\r\n")] = '\0';
 		gotoxy(31,7);
 		printf("Address:\t");
 		gotoxy(52,7);
-		gets(address);
+		fgets(address, sizeof(address), stdin);
+		address[strcspn(address, "\r\n")] = '\0';
 		gotoxy(31,8);
 		printf("Gender:\t");
 		gotoxy(52,8);
-		gets(gender);
+		fgets(gender, sizeof(gender), stdin);
+		gender[strcspn(gender, "\r\n")] = '\0';
 		gotoxy(31,9);
 		printf("Gmail:\t");
 		gotoxy(52,9);
-		gets(gmail);
+		fgets(gmail, sizeof(gmail), stdin);
+		gmail[strcspn(gmail, "\r\n")] = '\0';
 		gotoxy(31,10);
 		printf("Phone Number:\t");
 		gotoxy(52,10);
@@ -65,7 +71,7 @@ void namefun(){
 	system("cls");
 	char ch;
 	gotoxy(31,4);
-	printf("Do you wanna add more datas.Press y for that:");
+	printf("Do you wanna add more datas. Press y for that:");
 	Sleep(1000);
 	fflush(stdin);
 	while((ch=getch())=='y'){
@@ -87,7 +93,8 @@ void searchfun(){
 	fflush(stdin);
 	gotoxy(18,2);
 	printf("\xDB\xDB\xDB Enter the name of the person you want to see the detail:: ");
-	gets(name1);
+	fgets(name1, sizeof(name), stdin);
+	name1[strcspn(name1, "\r\n")] = '\0';
 	fptr=fopen("ebraj.txt","r");
 	//fflush(stdin);
 	while(fscanf(fptr,"%s %s %s %s %lf\n",name,address,gender,gmail,&phone)!=EOF){
@@ -134,6 +141,72 @@ void searchfun(){
 
 	fclose(fptr);
 }
+
+void searchByPhone(void){
+	FILE *fptr;
+	char name[100],address[100],gmail[100],gender[8];
+	char input[100];
+	char *end;
+	double wantedPhone,phone;
+	int found=0;
+
+	system("cls");
+	printf("Enter the phone number you want to search for: ");
+	if(fgets(input,sizeof(input),stdin)==NULL){
+		printf("Failed to read the phone number.");
+		return;
+	}
+	wantedPhone=strtod(input,&end);
+	if(end==input){
+		printf("Invalid phone number.");
+		return;
+	}
+	while(*end==' ' || *end=='\t' || *end=='\r' || *end=='\n'){
+		end++;
+	}
+	if(*end!='\0'){
+		printf("Invalid phone number.");
+		return;
+	}
+
+	fptr=fopen("ebraj.txt","r");
+	if(fptr==NULL){
+		printf("Failed to open ebraj.txt.");
+		return;
+	}
+
+	while(fscanf(fptr,"%99s %99s %7s %99s %lf",name,address,gender,gmail,&phone)==5){
+		if(phone==wantedPhone){
+			gotoxy(39,4);
+			printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB Record Found \xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xB3");
+			gotoxy(28,5);
+			printf("----------------------------------------");
+		gotoxy(31,6.5);
+		printf("\xB3\xB2\xB2\xB2 Name:\t%s",name);
+		gotoxy(31,7);
+		printf("\xB3\xB2\xB2\xB2 Address:\t%s",address);
+			gotoxy(31,8);
+		printf("\xB3\xB2\xB2\xB2 Gender:\t%s",gender);
+		gotoxy(31,9);
+		printf("\xB3\xB2\xB2\xB2 Gmail:\t%s",gmail);
+		gotoxy(31,10);
+		printf("\xB3\xB2\xB2\xB2 Phone Number:\t%.0lf",phone);
+		gotoxy(31,11);
+			printf("----------------------------------------");
+			found=1;
+		}
+	}
+
+	if(!found){
+		printf("\nNo record found.");
+	}
+	fclose(fptr);
+	printf("\n\nPress y for menu option.");
+	if(getch()=='y'){
+		menu();
+	}
+}
+
 void listfun(){
 		FILE *fptr;
 	char name[100],address[100],gmail[100],gender[8];
@@ -176,7 +249,8 @@ void modifyfun(){
 	system("cls");
 	gotoxy(31,4);
 	printf("Enter the name: ");
-	gets(name1);
+	fgets(name1, sizeof(name1), stdin);
+	name1[strcspn(name1, "\r\n")] = '\0';
 	system("cls");
 	while(fscanf(fptr,"%s %s %s %s %lf\n",name,address,gender,gmail,&phone)!=EOF){
 		res=strcmp(name,name1);
@@ -237,7 +311,8 @@ void deletefun(){
 	system("cls");
 	gotoxy(31,4);
 	printf("Enter the CONTACT name that you want to delete: ");
-	gets(name1);
+	fgets(name1, sizeof(name1), stdin);
+	name1[strcspn(name1, "\r\n")] = '\0';
 	system("cls");
 	while(fscanf(fptr,"%s %s %s %s %lf\n",name,address,gender,gmail,&phone)!=EOF){
 		res=strcmp(name,name1);
@@ -348,15 +423,17 @@ void menu(){
 	gotoxy(31,4);
 	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 1.Add New");
 	gotoxy(31,7);
-	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 2.Search");
+	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 2.Search by contact name");
 	gotoxy(31,10);
-	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 3.List");
+	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 3.Search by Number");
 	gotoxy(31,13);
-	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 4.Modify");
+	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 4.List");
 	gotoxy(31,16);
-	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 5.Delete");
+	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 5.Modify");
 	gotoxy(31,19);
-	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 6.Exit");
+	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 6.Delete");
+	gotoxy(31,22);
+	printf("\xB3\xDB\xDB\xDB\xDB\xDB\xDB\xDB\xDB 7.Exit");
 	switch(getch()){
 		case '1':
 			namefun();
@@ -365,15 +442,18 @@ void menu(){
 			searchfun();
 			break;
 		case '3':
-			listfun();
+			searchByPhone();
 			break;
 		case '4':
-			modifyfun();
+			listfun();
 			break;
 		case '5':
-			deletefun();
+			modifyfun();
 			break;
 		case '6':
+			deletefun();
+			break;
+		case '7':
 			exitfun();
 			break;
 		default:
